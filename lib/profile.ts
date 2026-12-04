@@ -37,7 +37,7 @@ export const experience = [
       "Engineered Specula, a project management platform with timesheets, an L4-level tree structure, attendance tracking and an automated email system.",
       "Designed Vestigia, an AI-powered 360° interior construction monitoring platform that scores site photos against each project's activity plan.",
       "Built DPR, an automated platform that sends top management a daily report on each site's work progress.",
-      "Implemented a Dispatch Management System for domestic and international (container) dispatch.",
+      "Building a Dispatch Management System for domestic and international (container) dispatch, currently in progress.",
       "Developed Concierge, logistics management software used by managers, currently in testing.",
       "Built Parcel Desk, which replaced the paper parcel register with photo-based intake and a live dashboard.",
     ],
@@ -142,9 +142,9 @@ export const projects: Project[] = [
     subtitle: "Domestic & international dispatch system",
     org: "Iraj Evolution",
     year: "2026",
-    status: "Prototype",
+    status: "In progress",
     description:
-      "A unified dispatch dashboard that replaces WhatsApp threads and Excel sheets with stage-gated, timestamped workflows for trucks and containers. I wrote the PRD and built the prototype.",
+      "A unified dispatch dashboard that replaces WhatsApp threads and Excel sheets with stage-gated, timestamped workflows for trucks and containers. I wrote the PRD and built the prototype; the full system is in progress.",
     features: [
       "Server-generated, immutable timestamps and an audit log",
       "Stage gating, with an email at every stage",

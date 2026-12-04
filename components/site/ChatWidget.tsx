@@ -184,14 +184,14 @@ export default function ChatWidget() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ delay: 0.2 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-full border border-white/10 bg-ink-850/90 py-2 pl-2 pr-5 text-sm text-bone shadow-2xl shadow-black/50 backdrop-blur-md transition-colors hover:border-accent/60 sm:bottom-8 sm:right-8"
+            className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-full border border-white/10 bg-ink-850/90 p-2 sm:pr-5 text-sm text-bone shadow-2xl shadow-black/50 backdrop-blur-md transition-colors hover:border-accent/60 sm:bottom-8 sm:right-8"
             aria-label="Open AI assistant"
           >
             <span className="relative grid h-9 w-9 place-items-center rounded-full bg-accent text-ink-950">
               <Sparkles size={16} />
               <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
             </span>
-            <span className="font-medium">Ask my AI</span>
+            <span className="hidden font-medium sm:inline">Ask my AI</span>
           </motion.button>
         )}
       </AnimatePresence>

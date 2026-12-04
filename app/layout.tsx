@@ -5,6 +5,13 @@ import "./globals.css"
 import Nav from "@/components/site/Nav"
 import Cursor from "@/components/site/Cursor"
 import ChatWidget from "@/components/site/ChatWidget"
+import BootIntro from "@/components/site/BootIntro"
+import CommandPalette from "@/components/site/CommandPalette"
+import Hud from "@/components/site/Hud"
+
+// Runs before first paint: skip the boot intro on repeat visits in a session
+// and for reduced-motion users.
+const bootScript = `try{if(sessionStorage.getItem("booted")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("booted")}catch(e){}`
 
 const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans", display: "swap" })
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" })
@@ -42,12 +49,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <noscript>
+          <style>{`.boot-intro{display:none!important}`}</style>
+        </noscript>
+      </head>
       <body className="grain overflow-x-hidden">
+        <BootIntro />
+        <Hud />
         <Cursor />
         <Nav />
         <main>{children}</main>
         <ChatWidget />
+        <CommandPalette />
       </body>
     </html>
   )

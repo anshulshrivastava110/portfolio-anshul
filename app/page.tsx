@@ -1,17 +1,22 @@
-import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react"
 import type { ReactNode } from "react"
+import AskAIButton from "@/components/site/AskAIButton"
+import ContactTerminal from "@/components/site/ContactTerminal"
+import DecodeText from "@/components/site/DecodeText"
 import HeroPrompt from "@/components/site/HeroPrompt"
+import HeroVisual from "@/components/site/HeroVisual"
+import Magnetic from "@/components/site/Magnetic"
 import NeuralField from "@/components/site/NeuralField"
 import Projects from "@/components/site/Projects"
+import RecruiterButton from "@/components/site/RecruiterButton"
 import Reveal from "@/components/site/Reveal"
-import AskAIButton from "@/components/site/AskAIButton"
 import { certifications, education, experience, profile, publication, skills, stats } from "@/lib/profile"
 
 function SectionHead({ index, label, title }: { index: string; label: string; title: ReactNode }) {
   return (
     <Reveal className="mb-14 grid gap-6 md:grid-cols-[12rem_1fr]">
       <p className="label pt-3">
-        <span className="text-accent">{index}</span> / {label}
+        <span className="text-accent">{index}</span> / <DecodeText text={label.toUpperCase()} />
       </p>
       <h2 className="max-w-3xl text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
     </Reveal>
@@ -26,53 +31,63 @@ export default function Home() {
       {/* HERO */}
       <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-        <NeuralField />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink-950 to-transparent" />
+        <div className="pointer-events-none absolute -right-40 top-1/4 h-[36rem] w-[36rem] rounded-full bg-accent/[0.06] blur-[140px]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent" />
 
-        <div className="container-x relative flex flex-1 flex-col justify-center pb-10 pt-28">
-          <Reveal>
-            <p className="label mb-8 flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-              </span>
-              {profile.currently}
-            </p>
-          </Reveal>
+        <div className="container-x relative grid flex-1 items-center gap-6 pb-6 pt-24 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-28">
+          <div className="order-2 min-w-0 lg:order-1">
+            <Reveal>
+              <p className="label mb-7 flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                </span>
+                {profile.currently}
+              </p>
+            </Reveal>
 
-          <Reveal delay={0.08}>
-            <h1 className="text-[clamp(3.2rem,10vw,8.5rem)] font-medium leading-[0.9] tracking-[-0.045em]">
-              Anshul
+            <h1 className="text-[clamp(3rem,7.4vw,6.8rem)] font-medium leading-[0.9] tracking-[-0.045em]">
+              <DecodeText text="Anshul" afterBoot duration={800} />
               <br />
-              <span className="font-serif font-normal italic tracking-[-0.02em] text-accent">Shrivastava</span>
+              <span className="font-serif font-normal italic tracking-[-0.02em] text-accent">
+                <DecodeText text="Shrivastava" afterBoot delay={250} duration={1100} />
+              </span>
             </h1>
-          </Reveal>
 
-          <Reveal delay={0.16}>
-            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-bone/70 sm:text-xl">
-              AI/ML Engineer. I build <span className="text-bone">LLM-powered products</span> that replace manual,
-              spreadsheet-driven work, and ship them on{" "}
-              <span className="text-bone">AWS, Docker and Kubernetes</span>.
-            </p>
-          </Reveal>
+            <Reveal delay={0.16}>
+              <p className="mt-7 max-w-xl text-lg leading-relaxed text-bone/70">
+                AI/ML Engineer. I build <span className="text-bone">LLM-powered products</span> that replace manual,
+                spreadsheet-driven work, and ship them on <span className="text-bone">AWS, Docker and Kubernetes</span>.
+              </p>
+            </Reveal>
 
-          <Reveal delay={0.24} className="mt-10 space-y-5">
-            <HeroPrompt />
-            <div className="flex flex-wrap gap-3">
-              <a href="#work" className="btn-primary">
-                View my work <ArrowDown size={15} />
-              </a>
-              <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost">
-                <Download size={15} /> Résumé
-              </a>
-            </div>
+            <Reveal delay={0.24} className="mt-9 space-y-6">
+              <HeroPrompt />
+              <div className="flex flex-wrap items-center gap-3">
+                <Magnetic>
+                  <a href="#contact" className="btn-primary !px-6 !py-3">
+                    Let&apos;s work together <ArrowRight size={15} />
+                  </a>
+                </Magnetic>
+                <Magnetic>
+                  <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost !px-6 !py-3">
+                    <Download size={15} /> Résumé
+                  </a>
+                </Magnetic>
+              </div>
+              <RecruiterButton />
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.1} className="order-1 mx-auto w-full min-w-0 max-w-[19rem] sm:max-w-[26rem] lg:order-2 lg:max-w-[36rem]">
+            <HeroVisual />
           </Reveal>
         </div>
 
-        <div className="container-x relative pb-10">
+        <div className="container-x relative pb-8">
           <dl className="grid grid-cols-2 border-t border-white/[0.08] sm:grid-cols-4">
             {stats.map((s, i) => (
-              <Reveal key={s.label} delay={0.3 + i * 0.06} className="border-white/[0.08] py-6 sm:border-l sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
+              <Reveal key={s.label} delay={0.3 + i * 0.06} className="border-white/[0.08] py-5 sm:border-l sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
                 <dt className="label">{s.label}</dt>
                 <dd className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">{s.value}</dd>
               </Reveal>
@@ -281,39 +296,50 @@ export default function Home() {
 
       {/* CONTACT */}
       <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-white/[0.08]">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_bottom,black_10%,transparent_70%)]" />
-        <div className="container-x relative py-28 sm:py-40">
-          <Reveal>
-            <p className="label mb-8">
-              <span className="text-accent">06</span> / Contact
-            </p>
-            <h2 className="max-w-4xl text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.95] tracking-[-0.04em]">
-              Let&apos;s build something <span className="font-serif font-normal italic text-accent">intelligent.</span>
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1} className="mt-12">
-            <a
-              href={`mailto:${profile.email}`}
-              className="link-underline group inline-flex items-center gap-3 text-xl text-bone/90 sm:text-3xl"
-            >
-              {profile.email}
-              <ArrowUpRight className="text-accent transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-            </a>
-          </Reveal>
-          <Reveal delay={0.16} className="mt-12 flex flex-wrap gap-3">
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-              <Linkedin size={15} /> LinkedIn
-            </a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-              <Github size={15} /> GitHub
-            </a>
-            <a href={`mailto:${profile.email}`} className="btn-ghost">
-              <Mail size={15} /> Email
-            </a>
-            <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost">
-              <Download size={15} /> Résumé
-            </a>
-            <AskAIButton />
+        <NeuralField />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink-950 via-ink-950/60 to-ink-950" />
+        <div className="container-x relative grid items-center gap-14 py-28 sm:py-36 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <Reveal>
+              <p className="label mb-8">
+                <span className="text-accent">06</span> / <DecodeText text="CONTACT" />
+              </p>
+              <h2 className="text-[clamp(2.4rem,5.2vw,4.6rem)] font-medium leading-[0.95] tracking-[-0.04em]">
+                Have a problem AI could solve?{" "}
+                <span className="font-serif font-normal italic text-accent">Let&apos;s talk.</span>
+              </h2>
+              <p className="mt-6 max-w-md text-bone/65">
+                Hiring for an AI/ML role, or have a workflow that should run itself? Send a message, I read every one.
+              </p>
+            </Reveal>
+            <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-3">
+              <Magnetic>
+                <a href={`mailto:${profile.email}`} className="btn-primary !px-6 !py-3">
+                  <Mail size={15} /> Email me
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-6 !py-3">
+                  <Linkedin size={15} /> LinkedIn <ArrowUpRight size={14} />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-6 !py-3">
+                  <Github size={15} /> GitHub <ArrowUpRight size={14} />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost !px-6 !py-3">
+                  <Download size={15} /> Résumé
+                </a>
+              </Magnetic>
+            </Reveal>
+            <Reveal delay={0.16} className="mt-6">
+              <AskAIButton />
+            </Reveal>
+          </div>
+          <Reveal delay={0.1}>
+            <ContactTerminal />
           </Reveal>
         </div>
       </section>

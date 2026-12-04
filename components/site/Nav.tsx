@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { profile } from "@/lib/profile"
+import { openPalette } from "./CommandPalette"
 
 const links = [
   { id: "about", label: "About" },
@@ -52,12 +53,12 @@ export default function Nav() {
           <span className="hidden text-sm font-medium sm:block">{profile.name}</span>
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex">
           {links.map((l, i) => (
             <li key={l.id}>
               <a
                 href={`#${l.id}`}
-                className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
                   active === l.id ? "text-bone" : "text-muted hover:text-bone"
                 }`}
               >
@@ -71,10 +72,20 @@ export default function Nav() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={openPalette}
+            className="hidden items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-white/30 hover:text-bone xl:inline-flex"
+            aria-label="Open command menu"
+          >
+            <span className="rounded border border-white/15 px-1 text-[10px]">Ctrl K</span> Search
+          </button>
           <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost hidden !py-1.5 sm:inline-flex">
             Résumé
           </a>
-          <button className="rounded-full p-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+          <a href="#contact" className="btn-primary hidden !py-1.5 sm:inline-flex">
+            Let&apos;s talk
+          </a>
+          <button className="rounded-full p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
@@ -86,7 +97,7 @@ export default function Nav() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="container-x overflow-hidden border-t border-white/[0.06] bg-ink-950/95 md:hidden"
+            className="container-x overflow-hidden border-t border-white/[0.06] bg-ink-950/95 lg:hidden"
           >
             {links.map((l, i) => (
               <li key={l.id}>

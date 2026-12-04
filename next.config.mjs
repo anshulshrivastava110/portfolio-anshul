@@ -7,8 +7,20 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    domains: ['placeholder.svg'],
     unoptimized: true,
+  },
+  // The site is now one page; keep the old page URLs working.
+  async redirects() {
+    return [
+      ["about", "about"],
+      ["experience", "experience"],
+      ["projects", "work"],
+      ["skills", "skills"],
+      ["education", "education"],
+      ["certifications", "education"],
+      ["contact", "contact"],
+      ["blog", "top"],
+    ].map(([from, section]) => ({ source: `/${from}`, destination: `/#${section}`, permanent: true }))
   },
 }
 

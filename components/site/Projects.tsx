@@ -2,12 +2,23 @@
 
 import { AnimatePresence, motion } from "framer-motion"
 import { Plus, Sparkles } from "lucide-react"
-import { useState, type MouseEvent } from "react"
+import { useEffect, useState, type MouseEvent } from "react"
 import { projects } from "@/lib/profile"
 import { openChat } from "./ChatWidget"
+import DecodeText from "./DecodeText"
 
 export default function Projects() {
   const [open, setOpen] = useState<number | null>(0)
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const i = (e as CustomEvent<number>).detail
+      setOpen(i)
+      setTimeout(() => document.getElementById(`project-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80)
+    }
+    window.addEventListener("open-project", onOpen)
+    return () => window.removeEventListener("open-project", onOpen)
+  }, [])
 
   const spotlight = (e: MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -22,6 +33,7 @@ export default function Projects() {
         return (
           <li
             key={p.title}
+            id={`project-${i}`}
             onMouseMove={spotlight}
             className="group relative border-b border-white/[0.08]"
           >
@@ -42,7 +54,7 @@ export default function Projects() {
               <span>
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-serif text-3xl leading-none transition-colors group-hover:text-accent sm:text-[2.6rem]">
-                    {p.title}
+                    <DecodeText text={p.title} replayOnHover duration={550} />
                   </span>
                   {p.ai && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent">

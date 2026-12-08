@@ -179,17 +179,34 @@ const fragment = /* glsl */ `
 
 // ---------- component ----------
 
-export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => void }) {
+export default function ParticleCore({
+  onShape,
+  shape: controlled,
+  start,
+  density = 1,
+  showRings = true,
+}: {
+  onShape?: (s: ShapeName) => void
+  /** When set, the core holds this shape and morphs only when it changes. */
+  shape?: ShapeName
+  /** Shape shown first when the core is left to cycle by itself. */
+  start?: ShapeName
+  /** Multiplier on the particle count. */
+  density?: number
+  showRings?: boolean
+}) {
   const hostRef = useRef<HTMLDivElement>(null)
   const onShapeRef = useRef(onShape)
   onShapeRef.current = onShape
+  const controlledRef = useRef(controlled)
+  controlledRef.current = controlled
 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const count = window.innerWidth < 768 ? 4500 : 9000
+    const count = Math.round((window.innerWidth < 768 ? 4500 : 9000) * density)
 
     let renderer: THREE.WebGLRenderer
     try {
@@ -221,8 +238,9 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
     const geo = new THREE.BufferGeometry()
     const rand = new Float32Array(count)
     for (let i = 0; i < count; i++) rand[i] = Math.random()
-    geo.setAttribute("position", new THREE.BufferAttribute(reduced ? shape(SHAPES[0]).slice() : scatter(count), 3))
-    geo.setAttribute("aTarget", new THREE.BufferAttribute(shape(SHAPES[0]).slice(), 3))
+    const first = controlledRef.current ?? start ?? SHAPES[0]
+    geo.setAttribute("position", new THREE.BufferAttribute(reduced ? shape(first).slice() : scatter(count), 3))
+    geo.setAttribute("aTarget", new THREE.BufferAttribute(shape(first).slice(), 3))
     geo.setAttribute("aRand", new THREE.BufferAttribute(rand, 1))
 
     const uniforms = {
@@ -231,7 +249,7 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
       uSize: { value: 26 },
       uPixelRatio: { value: renderer.getPixelRatio() },
       uMouse: { value: new THREE.Vector3(99, 99, 0) },
-      uAccent: { value: new THREE.Color("#c8f53c") },
+      uAccent: { value: new THREE.Color("#ff1f1f") },
       uBase: { value: new THREE.Color("#b9bab4") },
     }
     const mat = new THREE.ShaderMaterial({
@@ -249,7 +267,7 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
     group.add(points)
 
     // Thin orbit rings for a HUD feel
-    const ringMat = new THREE.LineBasicMaterial({ color: "#c8f53c", transparent: true, opacity: 0.14 })
+    const ringMat = new THREE.LineBasicMaterial({ color: "#ff1f1f", transparent: true, opacity: 0.14 })
     const rings: THREE.LineLoop[] = []
     for (const [r, tilt] of [
       [2.35, 1.2],
@@ -263,7 +281,7 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
       const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), ringMat)
       ring.rotation.x = tilt
       rings.push(ring)
-      scene.add(ring)
+      if (showRings) scene.add(ring)
     }
     scene.add(group)
 
@@ -300,7 +318,7 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
     window.addEventListener("pointermove", onMove, { passive: true })
     document.documentElement.addEventListener("pointerleave", onLeave)
 
-    onShapeRef.current?.(SHAPES[0])
+    onShapeRef.current?.(first)
     if (reduced) {
       renderer.render(scene, camera)
       return () => {
@@ -316,19 +334,19 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
     }
 
     // ----- animation loop -----
-    let shapeIdx = 0
+    let shapeIdx = SHAPES.indexOf(first)
     let phase: "morph" | "hold" = "morph"
     let phaseStart = performance.now()
     let frame = 0
     let visible = true
     const clock = new THREE.Clock()
 
-    const advance = () => {
+    const advance = (to?: number) => {
       const pos = geo.getAttribute("position") as THREE.BufferAttribute
       const tgt = geo.getAttribute("aTarget") as THREE.BufferAttribute
       ;(pos.array as Float32Array).set(tgt.array as Float32Array)
       pos.needsUpdate = true
-      shapeIdx = (shapeIdx + 1) % SHAPES.length
+      shapeIdx = to ?? (shapeIdx + 1) % SHAPES.length
       ;(tgt.array as Float32Array).set(shape(SHAPES[shapeIdx]))
       tgt.needsUpdate = true
       uniforms.uMorph.value = 0
@@ -346,6 +364,13 @@ export default function ParticleCore({ onShape }: { onShape?: (s: ShapeName) => 
         uniforms.uMorph.value = Math.min(1, (now - phaseStart) / MORPH_MS)
         if (uniforms.uMorph.value >= 1) {
           phase = "hold"
+          phaseStart = now
+        }
+      } else if (controlledRef.current) {
+        const want = SHAPES.indexOf(controlledRef.current)
+        if (want !== shapeIdx) {
+          advance(want)
+          phase = "morph"
           phaseStart = now
         }
       } else if (now - phaseStart > HOLD_MS) {

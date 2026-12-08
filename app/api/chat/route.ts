@@ -63,13 +63,12 @@ export async function POST(req: Request) {
   }
   if (!messages) return new Response("Invalid request", { status: 400 })
 
-  let client: Anthropic
-  try {
-    client = new Anthropic()
-  } catch {
-    // No credentials configured: the browser falls back to its offline answers.
+  // No credentials configured: the browser falls back to its offline answers.
+  // (The SDK only reports missing credentials when a request is sent.)
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     return new Response("AI not configured", { status: 503 })
   }
+  const client = new Anthropic()
 
   const stream = client.beta.messages.stream({
     model: "claude-opus-5-5",
@@ -80,6 +79,8 @@ export async function POST(req: Request) {
     system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
     messages,
   })
+  // Errors are handled below; keep them from surfacing as unhandled rejections.
+  stream.done().catch(() => {})
 
   const encoder = new TextEncoder()
   let sentAnything = false

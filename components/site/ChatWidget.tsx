@@ -1,9 +1,35 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowUp, Sparkles, X } from "lucide-react"
+import { ArrowUp, Mic, Volume2, VolumeX, X } from "lucide-react"
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { offlineAnswer } from "@/lib/offlineAnswers"
+import AiOrb, { type OrbState } from "./AiOrb"
+
+// Minimal typing for the browser speech-recognition API (Chrome/Edge/Safari).
+type Recognition = {
+  lang: string
+  interimResults: boolean
+  continuous: boolean
+  onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null
+  onend: (() => void) | null
+  onerror: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+const getRecognition = (): (new () => Recognition) | null => {
+  if (typeof window === "undefined") return null
+  const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
+}
+
+// Turn the assistant's markdown into plain sentences for text-to-speech.
+const forSpeech = (md: string) =>
+  md
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\n+/g, ". ")
 
 type Msg = { role: "user" | "assistant"; content: string }
 
@@ -78,9 +104,45 @@ export default function ChatWidget() {
   const [input, setInput] = useState("")
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const [voiceOut, setVoiceOut] = useState(false)
+  const [canListen, setCanListen] = useState(false)
+  const [canSpeak, setCanSpeak] = useState(false)
+  const recRef = useRef<Recognition | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const abortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    setCanListen(!!getRecognition())
+    setCanSpeak(typeof window !== "undefined" && "speechSynthesis" in window)
+  }, [])
+
+  const stopVoice = () => {
+    recRef.current?.stop()
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel()
+    setSpeaking(false)
+  }
+
+  useEffect(() => {
+    if (!open) stopVoice()
+  }, [open])
+
+  const speak = (text: string) => {
+    if (!("speechSynthesis" in window) || !text.trim()) return
+    const synth = window.speechSynthesis
+    synth.cancel()
+    const u = new SpeechSynthesisUtterance(forSpeech(text))
+    const voices = synth.getVoices()
+    u.voice =
+      voices.find((v) => v.lang === "en-IN") ?? voices.find((v) => v.lang.startsWith("en-GB")) ?? voices.find((v) => v.lang.startsWith("en")) ?? null
+    u.rate = 1.03
+    u.onstart = () => setSpeaking(true)
+    u.onend = () => setSpeaking(false)
+    u.onerror = () => setSpeaking(false)
+    synth.speak(u)
+  }
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
@@ -93,13 +155,16 @@ export default function ChatWidget() {
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
-  const append = (text: string) =>
+  const replyRef = useRef("")
+  const append = (text: string) => {
+    replyRef.current += text
     setMessages((prev) => {
       const next = [...prev]
       const last = next[next.length - 1]
       next[next.length - 1] = { ...last, content: last.content + text }
       return next
     })
+  }
 
   const typeOut = async (text: string) => {
     const parts = text.match(/\S+\s*/g) ?? [text]
@@ -117,6 +182,8 @@ export default function ChatWidget() {
       setMessages([...history, { role: "assistant", content: "" }])
       setInput("")
       setBusy(true)
+      replyRef.current = ""
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel()
 
       try {
         if (offline) throw new Error("offline")
@@ -148,6 +215,7 @@ export default function ChatWidget() {
       } catch (err) {
         if ((err as Error).name === "AbortError") return
         setOffline(true)
+        replyRef.current = ""
         setMessages((prev) => {
           const next = [...prev]
           next[next.length - 1] = { role: "assistant", content: "" }
@@ -157,11 +225,53 @@ export default function ChatWidget() {
       } finally {
         setBusy(false)
         abortRef.current = null
+        if (voiceOut) speak(replyRef.current)
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busy, messages, offline],
+    [busy, messages, offline, voiceOut],
   )
+
+  const toggleListen = () => {
+    const SR = getRecognition()
+    if (!SR) return
+    if (listening) {
+      recRef.current?.stop()
+      return
+    }
+    window.speechSynthesis?.cancel()
+    const rec = new SR()
+    rec.lang = "en-IN"
+    rec.interimResults = true
+    rec.continuous = false
+    let finalText = ""
+    rec.onresult = (e) => {
+      let interim = ""
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i]
+        if (r.isFinal) finalText += r[0].transcript
+        else interim += r[0].transcript
+      }
+      setInput((finalText + interim).trim())
+    }
+    rec.onerror = () => setListening(false)
+    rec.onend = () => {
+      setListening(false)
+      recRef.current = null
+      if (finalText.trim()) {
+        setVoiceOut(true)
+        sendRef.current(finalText)
+      }
+    }
+    recRef.current = rec
+    setListening(true)
+    rec.start()
+  }
+
+  const sendRef = useRef(send)
+  sendRef.current = send
+
+  const orbState: OrbState = listening ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle"
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -184,13 +294,10 @@ export default function ChatWidget() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ delay: 0.2 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-full border border-white/10 bg-ink-850/90 p-2 sm:pr-5 text-sm text-bone shadow-2xl shadow-black/50 backdrop-blur-md transition-colors hover:border-accent/60 sm:bottom-8 sm:right-8"
+            className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-full border border-white/10 bg-ink-850/90 p-2 sm:pr-5 text-sm text-bone shadow-2xl shadow-black/50 transition-colors hover:border-accent/60 sm:bottom-8 sm:right-8"
             aria-label="Open AI assistant"
           >
-            <span className="relative grid h-9 w-9 place-items-center rounded-full bg-accent text-ink-950">
-              <Sparkles size={16} />
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
-            </span>
+            <AiOrb size={38} />
             <span className="hidden font-medium sm:inline">Ask my AI</span>
           </motion.button>
         )}
@@ -206,21 +313,42 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="fixed inset-x-3 bottom-3 z-50 flex h-[min(620px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-900/95 shadow-2xl shadow-black/60 backdrop-blur-xl sm:inset-x-auto sm:bottom-8 sm:right-8 sm:w-[400px]"
+            data-lenis-prevent
+            className="fixed inset-x-3 bottom-3 z-50 flex h-[min(620px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-900/95 shadow-2xl shadow-black/60 text-bone backdrop-blur-xl sm:inset-x-auto sm:bottom-8 sm:right-8 sm:w-[400px]"
           >
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
               <div className="flex items-center gap-3">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-accent text-ink-950">
-                  <Sparkles size={16} />
-                </span>
+                <AiOrb size={40} state={orbState} />
                 <div>
                   <p className="text-sm font-semibold">Anshul&apos;s AI assistant</p>
                   <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
                     <span className={`h-1.5 w-1.5 rounded-full ${offline ? "bg-amber-400" : "bg-accent"}`} />
-                    {offline ? "offline mode" : "online · answers from his profile"}
+                    {listening
+                      ? "listening…"
+                      : speaking
+                        ? "speaking…"
+                        : busy
+                          ? "thinking…"
+                          : offline
+                            ? "offline mode"
+                            : "online · answers from his profile"}
                   </p>
                 </div>
               </div>
+              <div className="flex items-center">
+              {canSpeak && (
+                <button
+                  onClick={() => {
+                    if (voiceOut) window.speechSynthesis.cancel()
+                    setVoiceOut((v) => !v)
+                  }}
+                  className={`rounded-full p-2 transition-colors hover:bg-white/5 ${voiceOut ? "text-accent" : "text-muted hover:text-bone"}`}
+                  aria-label={voiceOut ? "Turn voice replies off" : "Turn voice replies on"}
+                  title={voiceOut ? "Voice replies on" : "Voice replies off"}
+                >
+                  {voiceOut ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                </button>
+              )}
               <button
                 onClick={() => setOpen(false)}
                 className="rounded-full p-2 text-muted transition-colors hover:bg-white/5 hover:text-bone"
@@ -228,6 +356,7 @@ export default function ChatWidget() {
               >
                 <X size={18} />
               </button>
+              </div>
             </div>
 
             <div ref={scrollRef} className="chat-scroll flex-1 space-y-4 overflow-y-auto px-5 py-5 text-[14px] leading-relaxed">
@@ -303,9 +432,23 @@ export default function ChatWidget() {
                       send(input)
                     }
                   }}
-                  placeholder="Ask anything about Anshul…"
+                  placeholder={listening ? "Listening… speak now" : "Ask anything about Anshul…"}
                   className="max-h-28 flex-1 resize-none bg-transparent py-2 text-sm text-bone placeholder:text-muted focus:outline-none"
                 />
+                {canListen && (
+                  <button
+                    type="button"
+                    onClick={toggleListen}
+                    disabled={busy}
+                    className={`grid h-9 w-9 place-items-center rounded-lg transition-colors disabled:opacity-30 ${
+                      listening ? "bg-accent/20 text-accent" : "text-muted hover:bg-white/5 hover:text-bone"
+                    }`}
+                    aria-label={listening ? "Stop listening" : "Ask by voice"}
+                    title="Ask by voice"
+                  >
+                    <Mic size={16} className={listening ? "animate-pulse" : ""} />
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={busy || !input.trim()}

@@ -6,9 +6,11 @@ import { useEffect, useState, type MouseEvent } from "react"
 import { projects } from "@/lib/profile"
 import { openChat } from "./ChatWidget"
 import DecodeText from "./DecodeText"
+import Hologram, { HOLOGRAM_FOR } from "./Hologram"
 
 export default function Projects() {
   const [open, setOpen] = useState<number | null>(0)
+  const [hover, setHover] = useState<number | null>(null)
 
   useEffect(() => {
     const onOpen = (e: Event) => {
@@ -35,6 +37,8 @@ export default function Projects() {
             key={p.title}
             id={`project-${i}`}
             onMouseMove={spotlight}
+            onMouseEnter={() => setHover(i)}
+            onMouseLeave={() => setHover((h) => (h === i ? null : h))}
             className="group relative border-b border-white/[0.08]"
           >
             <div
@@ -42,7 +46,7 @@ export default function Projects() {
               className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               style={{
                 background:
-                  "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(200,245,60,0.06), transparent 45%)",
+                  "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255,31,31,0.06), transparent 45%)",
               }}
             />
             <button
@@ -51,6 +55,14 @@ export default function Projects() {
               className="relative grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-4 py-7 text-left sm:grid-cols-[4rem_1fr_auto_auto] sm:gap-6"
             >
               <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute right-[11.5rem] top-1/2 hidden -translate-y-1/2 transition-opacity duration-500 lg:block ${
+                  hover === i || isOpen ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <Hologram kind={HOLOGRAM_FOR[p.title]} active={hover === i || isOpen} />
+              </span>
               <span>
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-serif text-3xl leading-none transition-colors group-hover:text-accent sm:text-[2.6rem]">

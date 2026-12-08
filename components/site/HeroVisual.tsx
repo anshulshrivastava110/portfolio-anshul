@@ -12,7 +12,7 @@ function Bracket({ className }: { className: string }) {
 }
 
 export default function HeroVisual() {
-  const [shape, setShape] = useState<ShapeName>("NEURAL CORE")
+  const [shape, setShape] = useState<ShapeName>("DATA HELIX")
   const [ready, setReady] = useState(false)
   const coordRef = useRef<HTMLSpanElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
@@ -46,7 +46,7 @@ export default function HeroVisual() {
     <div ref={boxRef} className="relative aspect-square w-full">
       {/* glow */}
       <div className="absolute inset-[18%] rounded-full bg-accent/10 blur-[80px]" />
-      {ready && <ParticleCore onShape={setShape} />}
+      {ready && <ParticleCore start="DATA HELIX" onShape={setShape} />}
 
       {/* HUD frame */}
       <div className="pointer-events-none absolute inset-0 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">

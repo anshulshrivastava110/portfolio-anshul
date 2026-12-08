@@ -9,7 +9,9 @@ export default function Hud() {
   const clockRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    const onScroll = () => {
+    let frame = 0
+    const update = () => {
+      frame = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
       const p = max > 0 ? window.scrollY / max : 0
       if (barRef.current) barRef.current.style.transform = `scaleX(${p})`
@@ -24,13 +26,17 @@ export default function Hud() {
     const tick = () => {
       if (clockRef.current) clockRef.current.textContent = fmt.format(new Date())
     }
-    onScroll()
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
     tick()
     const id = setInterval(tick, 1000)
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
     return () => {
       clearInterval(id)
+      cancelAnimationFrame(frame)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
     }
@@ -38,8 +44,9 @@ export default function Hud() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-px">
-        <div ref={barRef} className="h-full origin-left scale-x-0 bg-accent shadow-[0_0_12px_rgba(200,245,60,0.8)]" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[6px]">
+        <div className="ruler-ticks absolute inset-0 hidden lg:block" />
+        <div ref={barRef} className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-accent shadow-[0_0_12px_rgba(255,31,31,0.8)] lg:h-[3px]" />
       </div>
       <div className="pointer-events-none fixed bottom-8 left-8 z-30 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted lg:block">
         <p className="flex items-center gap-2">

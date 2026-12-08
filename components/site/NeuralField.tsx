@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 type Node = { x: number; y: number; vx: number; vy: number; r: number }
 type Pulse = { a: number; b: number; t: number; speed: number }
 
-const ACCENT = "200,245,60"
+const ACCENT = "255,31,31"
 const LINK_DIST = 140
 const MOUSE_DIST = 190
 

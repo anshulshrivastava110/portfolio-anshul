@@ -1,353 +1,250 @@
-import { ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react"
-import type { ReactNode } from "react"
-import AskAIButton from "@/components/site/AskAIButton"
-import ContactTerminal from "@/components/site/ContactTerminal"
-import DecodeText from "@/components/site/DecodeText"
-import HeroPrompt from "@/components/site/HeroPrompt"
+import { Download } from "lucide-react"
+import BlurText from "@/components/ask/BlurText"
+import { AskButton, ProjectLinks } from "@/components/ask/Bits"
+import Contact from "@/components/ask/Contact"
+import Intro from "@/components/ask/Intro"
+import ProjectSteps from "@/components/ask/ProjectSteps"
+import SkillRing from "@/components/ask/SkillRing"
+import StackPit from "@/components/ask/StackPit"
+import { Serif, Tail, btnWhite } from "@/components/ask/ui"
 import HeroVisual from "@/components/site/HeroVisual"
-import Magnetic from "@/components/site/Magnetic"
-import NeuralField from "@/components/site/NeuralField"
-import Projects from "@/components/site/Projects"
-import RecruiterButton from "@/components/site/RecruiterButton"
-import Reveal from "@/components/site/Reveal"
-import { certifications, education, experience, profile, publication, skills, stats } from "@/lib/profile"
+import { certifications, education, experience, profile, publication, stats } from "@/lib/profile"
 
-function SectionHead({ index, label, title }: { index: string; label: string; title: ReactNode }) {
-  return (
-    <Reveal className="mb-14 grid gap-6 md:grid-cols-[12rem_1fr]">
-      <p className="label pt-3">
-        <span className="text-accent">{index}</span> / <DecodeText text={label.toUpperCase()} />
-      </p>
-      <h2 className="max-w-3xl text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
-    </Reveal>
-  )
-}
-
-const ticker = Object.values(skills).flat()
+const WRAP = "mx-auto w-full max-w-[90rem] px-5 lg:px-[5.625rem]"
 
 export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-        <div className="pointer-events-none absolute -right-40 top-1/4 h-[36rem] w-[36rem] rounded-full bg-accent/[0.06] blur-[140px]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent" />
-
-        <div className="container-x relative grid flex-1 items-center gap-6 pb-6 pt-24 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-28">
-          <div className="order-2 min-w-0 lg:order-1">
-            <Reveal>
-              <p className="label mb-7 flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                </span>
-                {profile.currently}
-              </p>
-            </Reveal>
-
-            <h1 className="text-[clamp(3rem,7.4vw,6.8rem)] font-medium leading-[0.9] tracking-[-0.045em]">
-              <DecodeText text="Anshul" afterBoot duration={800} />
-              <br />
-              <span className="font-serif font-normal italic tracking-[-0.02em] text-accent">
-                <DecodeText text="Shrivastava" afterBoot delay={250} duration={1100} />
-              </span>
-            </h1>
-
-            <Reveal delay={0.16}>
-              <p className="mt-7 max-w-xl text-lg leading-relaxed text-bone/70">
-                AI/ML Engineer. I build <span className="text-bone">LLM-powered products</span> that replace manual,
-                spreadsheet-driven work, and ship them on <span className="text-bone">AWS, Docker and Kubernetes</span>.
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.24} className="mt-9 space-y-6">
-              <HeroPrompt />
-              <div className="flex flex-wrap items-center gap-3">
-                <Magnetic>
-                  <a href="#contact" className="btn-primary !px-6 !py-3">
-                    Let&apos;s work together <ArrowRight size={15} />
-                  </a>
-                </Magnetic>
-                <Magnetic>
-                  <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost !px-6 !py-3">
-                    <Download size={15} /> Résumé
-                  </a>
-                </Magnetic>
-              </div>
-              <RecruiterButton />
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.1} className="order-1 mx-auto w-full min-w-0 max-w-[19rem] sm:max-w-[26rem] lg:order-2 lg:max-w-[36rem]">
-            <HeroVisual />
-          </Reveal>
+      <section id="top" className="relative min-h-[100svh] overflow-hidden">
+        <div aria-hidden className="dot-field absolute inset-0 [mask-image:radial-gradient(ellipse_at_70%_45%,#000_10%,transparent_70%)]" />
+        <div aria-hidden className="absolute right-[-20%] top-[5.625rem] h-[55%] w-[80%] opacity-80 md:bottom-[18%] md:right-[6.85%] md:top-[20%] md:h-auto md:w-[32.3%]">
+          <HeroVisual />
         </div>
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,#0b0a0d_25%,transparent_70%)] md:bg-[linear-gradient(90deg,#0b0a0d_30%,transparent_60%)]" />
 
-        <div className="container-x relative pb-8">
-          <dl className="grid grid-cols-2 border-t border-white/[0.08] sm:grid-cols-4">
-            {stats.map((s, i) => (
-              <Reveal key={s.label} delay={0.3 + i * 0.06} className="border-white/[0.08] py-5 sm:border-l sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
-                <dt className="label">{s.label}</dt>
-                <dd className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">{s.value}</dd>
-              </Reveal>
+        <div className={`${WRAP} relative flex min-h-[100svh] flex-col justify-center pb-24 pt-32`}>
+          <p className="text-[0.9375rem] text-accent">AI/ML engineer · Udaipur, India</p>
+          <h1 className="mt-4 text-[clamp(3.2rem,6.6vw,6.2rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+            Built by hand.
+            <br />
+            Shipped to prod.
+            <br />
+            <Serif className="text-[1.08em] leading-[0.9]">Sharpened by AI.</Serif>
+          </h1>
+          <p className="mt-8 max-w-[34rem] text-[1.0625rem] leading-relaxed text-white/60">
+            I design, containerize and deploy machine learning and generative AI apps that replace spreadsheet work in real companies.
+            The thinking stays human, and every output gets checked.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <AskButton />
+            <a href="/#work" className={btnWhite}>
+              See the work <Tail />
+            </a>
+          </div>
+          <a
+            href={profile.resume}
+            download="Anshul_Shrivastava_Resume.pdf"
+            className="absolute bottom-10 left-5 flex items-center gap-3 text-sm underline underline-offset-4 lg:left-[5.625rem]"
+          >
+            Download my résumé
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black">
+              <Download size={14} />
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {/* SKILLS: 3D ring */}
+      <SkillRing />
+
+      {/* TOOLS: physics pit */}
+      <section className={`${WRAP} pt-16 lg:pt-0`}>
+        <StackPit />
+      </section>
+
+      {/* STATEMENT */}
+      <section className={`${WRAP} py-[22vh]`}>
+        <div className="lg:mx-auto lg:w-[70%]">
+          <BlurText
+            className="max-w-[71.875rem] text-[clamp(2rem,4.4vw,4.1rem)] font-medium lg:max-w-[50.3rem] lg:text-[clamp(1.4rem,3.08vw,2.87rem)] leading-[1.12] tracking-[-0.03em]"
+            text="I don't stop at a notebook, I bring your *ideas* into the tools people use every day. One engineer for your data, your model, your backend and your deployment."
+          />
+          <dl className="mt-32 grid grid-cols-2 gap-8 md:grid-cols-4 lg:mt-[5.6rem] lg:gap-6">
+            {stats.map((s) => (
+              <div key={s.label} className="border-t border-white/10 pt-5 lg:pt-3.5">
+                <dd className="text-[clamp(2.6rem,4.5vw,4rem)] lg:text-[clamp(1.82rem,3.15vw,2.8rem)] font-medium leading-none tracking-[-0.04em]">{s.value}</dd>
+                <dt className="mt-2 text-sm text-white/55 lg:mt-1.5 lg:text-[0.75rem]">{s.label}</dt>
+              </div>
             ))}
           </dl>
         </div>
       </section>
 
-      {/* TICKER */}
-      <div className="relative overflow-hidden border-y border-white/[0.08] py-4" aria-hidden>
-        <div className="flex w-max animate-marquee gap-10 whitespace-nowrap font-mono text-sm text-muted">
-          {[...ticker, ...ticker].map((t, i) => (
-            <span key={i} className="flex items-center gap-10">
-              {t}
-              <span className="text-accent">✦</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      {/* WORK: pinned steps */}
+      <ProjectSteps />
 
-      {/* ABOUT */}
-      <section id="about" className="container-x scroll-mt-20 py-28 sm:py-36">
-        <SectionHead
-          index="01"
-          label="About"
-          title={
-            <>
-              Where <span className="font-serif italic text-accent">AI</span> meets real operations.
-            </>
-          }
-        />
-        <div className="grid gap-10 md:grid-cols-[12rem_1fr]">
-          <span className="hidden md:block" />
-          <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
-            <Reveal className="space-y-5 text-lg leading-relaxed text-bone/75">
-              {profile.about.map((p) => (
-                <p key={p}>{p}</p>
+      {/* EXPERIENCE: two screens on desktop, roles first and then studies */}
+      <section id="experience" className="relative overflow-hidden py-24 lg:py-0">
+        <div className="lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:pt-16">
+          <div className="relative">
+            <p aria-hidden className="pointer-events-none absolute inset-x-0 top-0 select-none whitespace-nowrap text-center font-serif text-[11vw] italic leading-none text-white/[0.1]">
+              Experience
+            </p>
+            <div className={`${WRAP} relative grid gap-16 md:grid-cols-2`}>
+              {experience.map((e, i) => (
+                <div key={e.company} className={i % 2 ? "md:mt-28 md:text-right" : "md:mt-28"}>
+                  <p className="font-serif text-[clamp(2.7rem,4.3vw,4.1rem)] italic leading-none">{e.company}</p>
+                  <p className="mt-3 text-[1.1875rem] font-semibold">
+                    {e.role} &amp; <Serif className="text-[1.4rem]">{e.period}</Serif>
+                  </p>
+                  <p className="mt-1 text-base text-white/45">{e.location}</p>
+                  <ul className={`mt-5 max-w-[34rem] space-y-2.5 text-[1.0625rem] leading-normal text-white/60 ${i % 2 ? "md:ml-auto" : ""}`}>
+                    {e.points.slice(0, 4).map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="rounded-2xl border border-white/[0.08] bg-ink-900 p-6">
-                <p className="label mb-4">Quick facts</p>
-                <dl className="space-y-4 text-sm">
-                  {[
-                    ["Based in", profile.location],
-                    ["Focus", "Generative AI, ML, MLOps"],
-                    ["Education", "B.Tech CSE, CGPA 8.67"],
-                    ["Research", "1 published paper"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-4 border-b border-white/[0.06] pb-3 last:border-0 last:pb-0">
-                      <dt className="text-muted">{k}</dt>
-                      <dd className="text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </Reveal>
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* EXPERIENCE */}
-      <section id="experience" className="container-x scroll-mt-20 py-28 sm:py-36">
-        <SectionHead
-          index="02"
-          label="Experience"
-          title={
-            <>
-              Shipping AI inside <span className="font-serif italic text-accent">real companies.</span>
-            </>
-          }
-        />
-        <div className="border-t border-white/[0.08]">
-          {experience.map((e) => (
-            <Reveal key={e.company} className="grid gap-6 border-b border-white/[0.08] py-12 md:grid-cols-[12rem_1fr]">
-              <div className="space-y-2">
-                <p className="font-mono text-xs text-muted">{e.period}</p>
-                {e.current && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Current
-                  </span>
-                )}
+        <div id="education" className="mt-20 lg:mt-0 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:pb-20 lg:pt-16">
+          <div className="relative">
+            <p aria-hidden className="pointer-events-none absolute inset-x-0 top-0 hidden select-none whitespace-nowrap text-center font-serif text-[11vw] italic leading-none text-white/[0.16] lg:block">
+              Qualifications
+            </p>
+            {/* cards drawn a little smaller on desktop */}
+            <div className="lg:mx-auto lg:w-[88%] lg:[zoom:0.88]">
+              <div className={`${WRAP} relative grid gap-5 md:grid-cols-3 lg:pt-[12.8rem]`}>
+                <div className="rounded-[1.5rem] border border-white/10 bg-card p-7 lg:min-h-[26rem] lg:p-9">
+                  <p className="text-[0.8125rem] font-medium text-accent lg:text-base">Education</p>
+                  <ul className="mt-5 space-y-4 lg:mt-8 lg:space-y-6">
+                    {education.map((ed) => (
+                      <li key={ed.title}>
+                        <p className="text-[1.0625rem] font-semibold leading-snug lg:text-[1.3125rem]">{ed.title}</p>
+                        <p className="mt-0.5 text-sm text-white/50 lg:mt-1.5 lg:text-[0.9375rem]">
+                          {ed.place} · {ed.period}
+                          {ed.detail && ` · ${ed.detail}`}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-[1.5rem] border border-white/10 bg-card p-7 lg:min-h-[26rem] lg:p-9">
+                  <p className="text-[0.8125rem] font-medium text-violet-400 lg:text-base">Research</p>
+                  <p className="mt-5 text-[1.0625rem] font-semibold leading-snug lg:mt-8 lg:text-[1.5rem]">{publication.title}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/50 lg:mt-4 lg:text-[1.0625rem]">{publication.detail}</p>
+                </div>
+                <div className="rounded-[1.5rem] border border-white/10 bg-card p-7 lg:min-h-[26rem] lg:p-9">
+                  <p className="text-[0.8125rem] font-medium text-pink lg:text-base">Certifications</p>
+                  <ul className="mt-5 space-y-3 lg:mt-8 lg:space-y-6">
+                    {certifications.map((c) => (
+                      <li key={c} className="text-[1.0625rem] font-semibold leading-snug lg:border-t lg:border-white/10 lg:pt-6 lg:text-[1.3125rem] lg:first:border-0 lg:first:pt-0">
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <div>
-                <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">{e.role}</h3>
-                <p className="mt-1 text-muted">
-                  {e.company}
-                  {e.team && ` · ${e.team}`} · {e.location}
-                </p>
-                <ul className="mt-6 grid gap-3 lg:grid-cols-2 lg:gap-x-10">
-                  {e.points.map((pt) => (
-                    <li key={pt} className="flex gap-3 text-[15px] leading-relaxed text-bone/75">
-                      <span className="mt-[0.7em] h-px w-3 shrink-0 bg-accent" />
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* WORK */}
-      <section id="work" className="container-x scroll-mt-20 py-28 sm:py-36">
-        <SectionHead
-          index="03"
-          label="Selected work"
-          title={
-            <>
-              Products in use, <span className="font-serif italic text-accent">not just demos.</span>
-            </>
-          }
-        />
-        <Reveal>
-          <Projects />
-        </Reveal>
-      </section>
-
-      {/* SKILLS */}
-      <section id="skills" className="container-x scroll-mt-20 py-28 sm:py-36">
-        <SectionHead
-          index="04"
-          label="Skills"
-          title={
-            <>
-              From the model <span className="font-serif italic text-accent">to the cluster.</span>
-            </>
-          }
-        />
-        <div className="grid border-l border-t border-white/[0.08] sm:grid-cols-2 lg:grid-cols-3">
-          {Object.entries(skills).map(([group, items], i) => (
-            <Reveal
-              key={group}
-              delay={i * 0.05}
-              className="group border-b border-r border-white/[0.08] p-7 transition-colors duration-500 hover:bg-white/[0.02]"
-            >
-              <div className="mb-6 flex items-baseline justify-between">
-                <h3 className="text-lg font-medium">{group}</h3>
-                <span className="font-mono text-xs text-muted transition-colors group-hover:text-accent">
-                  {String(items.length).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {items.map((s) => (
-                  <span key={s} className="chip transition-colors group-hover:border-white/20">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* EDUCATION & RESEARCH */}
-      <section id="education" className="container-x scroll-mt-20 py-28 sm:py-36">
-        <SectionHead
-          index="05"
-          label="Education & research"
-          title={
-            <>
-              Learning by <span className="font-serif italic text-accent">building and writing.</span>
-            </>
-          }
-        />
-        <div className="grid gap-10 md:grid-cols-[12rem_1fr]">
-          <span className="hidden md:block" />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Reveal className="rounded-2xl border border-white/[0.08] bg-ink-900 p-7">
-              <p className="label mb-6">Education</p>
-              <ol className="space-y-6">
-                {education.map((e) => (
-                  <li key={e.title} className="grid grid-cols-[1fr_auto] gap-4">
-                    <div>
-                      <p className="font-medium">{e.title}</p>
-                      <p className="mt-1 text-sm text-muted">{e.place}</p>
-                      {e.detail && <p className="mt-2 font-mono text-xs text-accent">{e.detail}</p>}
-                    </div>
-                    <p className="font-mono text-xs text-muted">{e.period}</p>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-            <div className="grid gap-6">
-              <Reveal delay={0.08} className="rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.07] to-transparent p-7">
-                <p className="label mb-4 !text-accent">Publication</p>
-                <p className="font-serif text-2xl leading-snug">{publication.title}</p>
-                <p className="mt-3 text-sm text-bone/70">{publication.detail}</p>
-              </Reveal>
-              <Reveal delay={0.14} className="rounded-2xl border border-white/[0.08] bg-ink-900 p-7">
-                <p className="label mb-4">Certifications</p>
-                <ul className="space-y-3">
-                  {certifications.map((c) => (
-                    <li key={c} className="flex gap-3 text-sm text-bone/80">
-                      <span className="mt-2 h-px w-3 shrink-0 bg-accent" />
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
             </div>
           </div>
         </div>
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-white/[0.08]">
-        <NeuralField />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink-950 via-ink-950/60 to-ink-950" />
-        <div className="container-x relative grid items-center gap-14 py-28 sm:py-36 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <Reveal>
-              <p className="label mb-8">
-                <span className="text-accent">06</span> / <DecodeText text="CONTACT" />
-              </p>
-              <h2 className="text-[clamp(2.4rem,5.2vw,4.6rem)] font-medium leading-[0.95] tracking-[-0.04em]">
-                Have a problem AI could solve?{" "}
-                <span className="font-serif font-normal italic text-accent">Let&apos;s talk.</span>
-              </h2>
-              <p className="mt-6 max-w-md text-bone/65">
-                Hiring for an AI/ML role, or have a workflow that should run itself? Send a message, I read every one.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-3">
-              <Magnetic>
-                <a href={`mailto:${profile.email}`} className="btn-primary !px-6 !py-3">
-                  <Mail size={15} /> Email me
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-6 !py-3">
-                  <Linkedin size={15} /> LinkedIn <ArrowUpRight size={14} />
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-6 !py-3">
-                  <Github size={15} /> GitHub <ArrowUpRight size={14} />
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost !px-6 !py-3">
-                  <Download size={15} /> Résumé
-                </a>
-              </Magnetic>
-            </Reveal>
-            <Reveal delay={0.16} className="mt-6">
-              <AskAIButton />
-            </Reveal>
-          </div>
-          <Reveal delay={0.1}>
-            <ContactTerminal />
-          </Reveal>
-        </div>
+      <section id="contact" className={`${WRAP} scroll-mt-24 pb-32 lg:flex lg:min-h-[100svh] lg:scroll-mt-0 lg:flex-col lg:justify-start lg:pb-16 lg:pt-[5.1rem]`}>
+        <h2 className="mb-12 text-[clamp(3rem,5.6vw,5.2rem)] lg:mb-6 lg:text-[clamp(2rem,3.4vw,3.2rem)] font-medium leading-[0.98] tracking-[-0.035em]">
+          Let&apos;s talk.
+          <br />
+          <Serif className="text-[1.1em]">Your way.</Serif>
+        </h2>
+        <Contact />
       </section>
 
-      <footer className="border-t border-white/[0.08]">
-        <div className="container-x flex flex-col gap-2 py-8 font-mono text-xs text-muted sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} {profile.name}</p>
-          <p>{profile.location}</p>
+      {/* FOOTER */}
+      <footer className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_120%,rgba(255,106,43,0.18),transparent_60%)]">
+        <div className={`${WRAP} border-t border-white/10 pt-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:pt-16`}>
+          <div className="grid gap-14 lg:grid-cols-[2.6fr_1fr_1fr] lg:gap-10">
+            <div>
+              <h2 className="text-[clamp(2.8rem,5vw,4.6rem)] lg:text-[clamp(2.2rem,3.7vw,3.5rem)] font-medium leading-[1] tracking-[-0.035em]">
+                Have a manual process?
+                <br />
+                <Serif className="text-[1.1em]">I&apos;ll automate it.</Serif>
+              </h2>
+              <p className="mt-6 lg:mt-5 max-w-[30rem] text-[1.0625rem] leading-relaxed text-white/60">
+                AI/ML engineer based in {profile.location}. LLM agents, RAG and ML systems, deployed on AWS.
+              </p>
+              <div className="mt-8 lg:mt-6">
+                <AskButton />
+              </div>
+            </div>
+            <div>
+              <p className="text-sm text-white/45 lg:pt-3">Site</p>
+              <ul className="mt-4 space-y-2.5 text-[1.0625rem] font-semibold">
+                {[
+                  ["work", "Work"],
+                  ["skills", "Skills"],
+                  ["experience", "Experience"],
+                  ["contact", "Contact"],
+                ].map(([id, l]) => (
+                  <li key={id}>
+                    <a href={`/#${id}`} className="hover:text-accent">
+                      {l}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-sm text-white/45 lg:pt-3">Elsewhere</p>
+              <ul className="mt-4 space-y-2.5 text-[1.0625rem] font-semibold">
+                <li>
+                  <a href={`mailto:${profile.email}`} className="hover:text-accent">
+                    Email
+                  </a>
+                </li>
+                <li>
+                  <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a href={profile.github} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                    GitHub
+                  </a>
+                </li>
+                <li>
+                  <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="hover:text-accent">
+                    Résumé
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-20 grid gap-4 border-t border-white/10 pt-8 md:grid-cols-[12rem_1fr] md:items-baseline lg:mt-14 lg:pt-7">
+            <p className="text-sm text-white/45">Projects</p>
+            <ProjectLinks />
+          </div>
+
+        </div>
+
+        {/* about spread with the name over the portrait */}
+        <div className="mt-20 lg:mt-0">
+          <Intro />
+        </div>
+
+        <div className={WRAP}>
+          <div className="flex flex-wrap items-center justify-between gap-4 py-6 text-sm text-white/45 sm:pr-48">
+            <p>
+              © {new Date().getFullYear()} {profile.name}
+            </p>
+            <a href="/#top" className="hover:text-white">
+              Back to top ↑
+            </a>
+          </div>
         </div>
       </footer>
     </>

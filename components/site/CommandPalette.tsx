@@ -13,6 +13,7 @@ import {
   Mail,
   Search,
   Sparkles,
+  Terminal,
   User,
   Wrench,
   type LucideIcon,
@@ -20,13 +21,19 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react"
 import { profile, projects } from "@/lib/profile"
 import { openChat } from "./ChatWidget"
+import { runMatrix } from "./MatrixRain"
 
 export const OPEN_PALETTE_EVENT = "open-palette"
 export const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))
 
 type Item = { id: string; group: string; label: string; hint?: string; icon: LucideIcon; run: () => void }
 
-const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+const go = (id: string) => {
+  const el = document.getElementById(id)
+  if (el && window.__lenis) window.__lenis.scrollTo(id === "top" ? 0 : el, { duration: 1.2 })
+  else if (el) el.scrollIntoView({ behavior: "smooth" })
+  else window.location.href = `/#${id}` // not on the home page
+}
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false)
@@ -94,6 +101,9 @@ export default function CommandPalette() {
 
   const results = useMemo(() => {
     const s = q.trim().toLowerCase()
+    const secret = "sudo hire anshul"
+    if (s.length >= 4 && (secret.startsWith(s) || s.startsWith("sudo")))
+      return [{ id: "sudo", group: "Terminal", label: secret, hint: "root access", icon: Terminal, run: runMatrix }]
     const matched = s ? items.filter((i) => `${i.group} ${i.label} ${i.hint ?? ""}`.toLowerCase().includes(s)) : items
     if (s)
       matched.push({
@@ -151,7 +161,8 @@ export default function CommandPalette() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[90] flex items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-sm"
+            data-lenis-prevent
+            className="fixed inset-0 z-[90] flex items-start justify-center bg-black/75 px-4 pt-[14vh]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -165,7 +176,7 @@ export default function CommandPalette() {
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 420, damping: 34 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-ink-900/95 shadow-2xl shadow-black/70"
+              className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-ink-900/95 shadow-2xl shadow-black/70 text-bone"
             >
               <div className="flex items-center gap-3 border-b border-white/[0.08] px-4">
                 <Search size={16} className="text-muted" />

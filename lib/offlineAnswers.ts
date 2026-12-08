@@ -1,4 +1,5 @@
 import { certifications, education, experience, profile, projects, publication, skills } from "./profile"
+import { toolAnswer } from "./toolGuides"
 
 // Used when the live AI endpoint is unavailable (no API key, rate limit,
 // static hosting). Matches keywords and answers from the same profile data.
@@ -13,6 +14,9 @@ export function offlineAnswer(question: string): string {
   if (project) {
     return `**${project.title}** (${project.subtitle}, ${project.org}, ${project.year}). ${project.description}\n\nBuilt with ${project.tech.join(", ")}.`
   }
+
+  const tool = toolAnswer(question)
+  if (tool) return tool
 
   if (has("contact", "email", "mail", "reach", "hire", "linkedin", "github", "phone", "number")) {
     return `You can email Anshul at **${profile.email}**, or find him on [LinkedIn](${profile.linkedin}) and [GitHub](${profile.github}). His résumé is available to download on this page.`

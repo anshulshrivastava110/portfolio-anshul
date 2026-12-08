@@ -42,11 +42,11 @@ export default function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-        scrolled ? "border-b border-white/[0.06] bg-ink-950/75 backdrop-blur-xl" : "border-b border-transparent"
+        scrolled ? "border-b border-white/[0.06] bg-ink-950/95" : "border-b border-transparent"
       }`}
     >
       <nav className="container-x flex h-16 items-center justify-between">
-        <a href="#top" className="group flex items-center gap-3">
+        <a href="/#top" className="group flex items-center gap-3">
           <span className="grid h-8 w-8 place-items-center rounded-md border border-white/15 font-mono text-xs transition-colors group-hover:border-accent group-hover:text-accent">
             AS
           </span>
@@ -57,7 +57,7 @@ export default function Nav() {
           {links.map((l, i) => (
             <li key={l.id}>
               <a
-                href={`#${l.id}`}
+                href={`/#${l.id}`}
                 className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
                   active === l.id ? "text-bone" : "text-muted hover:text-bone"
                 }`}
@@ -82,7 +82,7 @@ export default function Nav() {
           <a href={profile.resume} download="Anshul_Shrivastava_Resume.pdf" className="btn-ghost hidden !py-1.5 sm:inline-flex">
             Résumé
           </a>
-          <a href="#contact" className="btn-primary hidden !py-1.5 sm:inline-flex">
+          <a href="/#contact" className="btn-primary hidden !py-1.5 sm:inline-flex">
             Let&apos;s talk
           </a>
           <button className="rounded-full p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
@@ -101,7 +101,7 @@ export default function Nav() {
           >
             {links.map((l, i) => (
               <li key={l.id}>
-                <a href={`#${l.id}`} onClick={() => setOpen(false)} className="flex items-baseline gap-3 py-3 text-lg">
+                <a href={`/#${l.id}`} onClick={() => setOpen(false)} className="flex items-baseline gap-3 py-3 text-lg">
                   <span className="font-mono text-xs text-accent">0{i + 1}</span>
                   {l.label}
                 </a>

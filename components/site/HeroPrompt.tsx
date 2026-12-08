@@ -47,7 +47,7 @@ export default function HeroPrompt() {
   return (
     <button
       onClick={() => openChat(text.length > 8 ? PROMPTS[idx] : undefined)}
-      className="group flex w-full max-w-xl items-center gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-2 pl-4 text-left backdrop-blur-md transition-all duration-300 hover:border-accent/60 hover:shadow-[0_0_40px_-10px_rgba(200,245,60,0.35)]"
+      className="group flex w-full max-w-xl items-center gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-2 pl-4 text-left backdrop-blur-md transition-all duration-300 hover:border-accent/60 hover:shadow-[0_0_40px_-10px_rgba(255,31,31,0.35)]"
       aria-label="Ask my AI assistant"
     >
       <Sparkles size={16} className="shrink-0 text-accent" />
